@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<!--/*
+  SHARED LAYOUT (do not edit without telling the team).
+  Every page includes these fragments with th:replace, for example:
+    <head th:replace="~{fragments/layout :: head('My claims')}"></head>
+  so all modules share one header, one role-based sidebar and one stylesheet.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!--/* 1. <head>: page title + Bootstrap + icons + our stylesheet */-->
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' | Etiqa PayoutPlus'">Etiqa PayoutPlus</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <!--/* Apply the saved "sidebar collapsed" choice before the page draws (see static/js/app.js) */-->
+    <script>if (localStorage.getItem('sidebarCollapsed') === '1') document.documentElement.classList.add('sidebar-collapsed');</script>
+</head>
+
+<body>
+
+<!--/* 2. Top bar: brand, logged-in user, role and logout.
+        On phones the Menu button opens / closes the sidebar (Bootstrap "collapse", no own JavaScript). */-->
+<header th:fragment="topbar" class="topbar">
+    <button type="button" class="btn-topbar btn-menu" th:if="${currentUser != null}"
+            data-bs-toggle="collapse" data-bs-target="#sidebar"
+            aria-controls="sidebar" aria-expanded="false" aria-label="Open menu">
+        <i class="bi bi-list"></i>
+    </button>
+    <!--/* Desktop: shrink the sidebar to icons only, or open it again (static/js/app.js) */-->
+    <button type="button" class="btn-topbar btn-sidebar" id="sidebarToggle" th:if="${currentUser != null}"
+            aria-controls="sidebar" aria-expanded="true" aria-label="Collapse menu" title="Collapse menu">
+        <i class="bi bi-layout-sidebar"></i>
+    </button>
+    <a class="brand" th:href="@{/home}">
+        <img class="brand-logo" th:src="@{/img/etiqa-logo.png}" alt="Etiqa">
+        <span class="brand-text">PayoutPlus</span>
+    </a>
+    <div class="ms-auto user-box" th:if="${currentUser != null}">
+        <!--/* Avatar shows the first letter of the user's name */-->
+        <span class="avatar" th:text="${#strings.substring(currentUser.fullName, 0, 1)}">N</span>
+        <span class="user-text">
+            <span class="user-name d-block" th:text="${currentUser.fullName}">Name</span>
+            <span class="role-chip" th:text="${currentUser.role.label}">Customer</span>
+        </span>
+        <form th:action="@{/logout}" method="post" class="m-0 ms-2">
+            <button type="submit" class="btn-topbar" aria-label="Log out">
+                <i class="bi bi-box-arrow-right"></i><span class="d-none d-sm-inline">Log out</span>
+            </button>
+        </form>
+    </div>
+</header>
+
+<!--/* 3. Sidebar: links come from NavigationMenu, so they change by role.
+        A section heading is printed whenever the section changes. */-->
+<nav th:fragment="sidebar" class="sidebar collapse" id="sidebar" aria-label="Main menu">
+    <th:block th:each="item, it : ${menu}">
+        <div class="nav-section"
+             th:if="${it.first or menu[it.index - 1].section != item.section}"
+             th:text="${item.section}">Section</div>
+        <!--/* title = the tooltip shown when the sidebar is collapsed to icons */-->
+        <a class="side-link" th:href="@{${item.url}}" th:title="${item.label}"
+           th:classappend="${currentPath == item.url or #strings.startsWith(currentPath, item.url + '/')} ? 'active'">
+            <i class="bi" th:classappend="${item.icon}"></i>
+            <span th:text="${item.label}">Link</span>
+        </a>
+    </th:block>
+</nav>
+
+<!--/* 4. Success / error message after a form is submitted (flash attributes) */-->
+<div th:fragment="flash">
+    <div class="alert alert-success d-flex gap-2" th:if="${message}">
+        <i class="bi bi-check-circle"></i><span th:text="${message}"></span>
+    </div>
+    <div class="alert alert-danger d-flex gap-2" th:if="${error}">
+        <i class="bi bi-exclamation-triangle"></i><span th:text="${error}"></span>
+    </div>
+</div>
+
+<!--/* 5. Coloured status badge. "Under Review" becomes class "status-under-review" (colours in style.css) */-->
+<span th:fragment="status(text)" class="status"
+      th:classappend="'status-' + ${#strings.toLowerCase(#strings.replace(text, ' ', '-'))}"
+      th:text="${text}">Status</span>
+
+<!--/* 6. Withdrawal progress (UC014). current = 1, 2 or 3; earlier steps show as done.
+        Used as: <ol th:replace="~{fragments/layout :: withdrawSteps(2)}"></ol> */-->
+<ol th:fragment="withdrawSteps(current)" class="steps" aria-label="Withdrawal steps">
+    <li th:classappend="${current > 1} ? 'done' : (${current == 1} ? 'current')"
+        th:attr="aria-current=${current == 1} ? 'step'"><span class="step-no">1</span>Amount and bank</li>
+    <li th:classappend="${current > 2} ? 'done' : (${current == 2} ? 'current')"
+        th:attr="aria-current=${current == 2} ? 'step'"><span class="step-no">2</span>Confirm with OTP</li>
+    <li th:classappend="${current == 3} ? 'current'"
+        th:attr="aria-current=${current == 3} ? 'step'"><span class="step-no">3</span>Submitted</li>
+</ol>
+
+<!--/* 7. JavaScript: Bootstrap, then our small app.js (collapsible sidebar) */-->
+<th:block th:fragment="scripts">
+    <script th:src="@{/webjars/bootstrap/5.3.3/js/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+</body>
+</html>

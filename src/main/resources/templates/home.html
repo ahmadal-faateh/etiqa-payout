@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<!--/*
+  Shared: home page after login (HomeController). An overview of what needs attention,
+  different for each role. Layout per role:
+    1. lead row   - the one figure that matters, with its main action
+    2. two panels - "needs attention" list on the left, a secondary panel on the right
+    3. shortcuts  - every page of the role, so nothing is more than one click away
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Home')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>Overview</h1>
+                <p th:switch="${currentUser.role.name()}">
+                    <span th:case="'CUSTOMER'">Your eWallet, payouts and claims</span>
+                    <span th:case="'CLAIMS_OFFICER'">Claims waiting for your review</span>
+                    <span th:case="'FINANCIAL_OFFICER'">Payouts to credit and transfers to process</span>
+                    <span th:case="*">Security alerts, users and products</span>
+                </p>
+            </div>
+        </div>
+
+        <!--/* ===================== CUSTOMER ===================== */-->
+        <th:block th:if="${currentUser.role.name() == 'CUSTOMER'}">
+            <section class="balance-hero">
+                <div>
+                    <div class="balance-label">Available balance</div>
+                    <div class="balance-amount"><span class="cur">RM</span><span th:text="${#numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                    <div class="balance-sub">Etiqa eMoney wallet</div>
+                </div>
+                <nav class="quick-actions" aria-label="Wallet actions">
+                    <a class="qa primary" th:href="@{/payouts/withdraw}"><span class="qa-icon"><i class="bi bi-arrow-up-right"></i></span>Withdraw</a>
+                    <a class="qa" th:href="@{/reinvestments/new}"><span class="qa-icon"><i class="bi bi-arrow-repeat"></i></span>Reinvest</a>
+                    <a class="qa" th:href="@{/claims/new}"><span class="qa-icon"><i class="bi bi-plus-lg"></i></span>New claim</a>
+                    <a class="qa" th:href="@{/payouts/wallet}"><span class="qa-icon"><i class="bi bi-wallet2"></i></span>Wallet</a>
+                </nav>
+            </section>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <section class="panel">
+                        <h2>Needs your attention</h2>
+
+                        <!--/* The payout that is still on its way, with its 4 steps */-->
+                        <a class="attention-card" th:if="${onTheWay != null}" th:href="@{/payout-analysis/timeline(id=${onTheWay.id})}">
+                            <div class="d-flex justify-content-between align-items-start gap-3">
+                                <div>
+                                    <div class="attention-title">Payout on its way</div>
+                                    <div class="small text-muted"><span th:text="${onTheWay.sourceType}">Claim</span> &middot; <span class="ref" th:text="${onTheWay.payoutNo}">PAY</span></div>
+                                </div>
+                                <div class="text-end">
+                                    <div class="attention-amount" th:text="'RM ' + ${#numbers.formatDecimal(onTheWay.amount, 1, 'COMMA', 2, 'POINT')}">RM</div>
+                                    <span th:replace="~{fragments/layout :: status(${onTheWay.status})}"></span>
+                                </div>
+                            </div>
+                            <ol class="mini-steps">
+                                <li th:each="s : ${onTheWaySteps}" th:classappend="${s.done} ? 'done'" th:text="${s.title}">step</li>
+                            </ol>
+                        </a>
+
+                        <!--/* Claims the customer can still edit or withdraw */-->
+                        <div class="attention-sub">Open claims</div>
+                        <a class="item-row" th:each="c : ${openClaims}" th:href="@{/claims}">
+                            <span>
+                                <span class="item-title" th:text="${c.claimType}">type</span>
+                                <span class="ref small text-muted" th:text="${c.claimNo}">CLM</span>
+                            </span>
+                            <span th:replace="~{fragments/layout :: status(${c.status})}"></span>
+                        </a>
+                        <p class="text-muted small mb-0" th:if="${#lists.isEmpty(openClaims)}">No open claims.</p>
+                    </section>
+                </div>
+
+                <div class="col-lg-5">
+                    <section class="panel">
+                        <div class="panel-title-row">
+                            <h2>Recent activity</h2>
+                            <a class="panel-link" th:href="@{/payouts/wallet}">All</a>
+                        </div>
+                        <div class="item-row" th:each="t : ${recent}">
+                            <span>
+                                <span class="item-title" th:text="${t.description}">desc</span>
+                                <span class="small text-muted" th:text="${#temporals.format(t.time, 'dd MMM yyyy')}">date</span>
+                            </span>
+                            <span class="fw-semibold text-nowrap" th:classappend="${t.amount.signum() > 0} ? 'text-success'"
+                                  th:text="(${t.amount.signum() > 0} ? '+ RM ' : '- RM ') + ${#numbers.formatDecimal(t.amount.abs(), 1, 'COMMA', 2, 'POINT')}">RM</span>
+                        </div>
+                        <a class="alert-link-row" th:href="@{/insights/alerts}" th:if="${unreadAlerts > 0}">
+                            <i class="bi bi-bell"></i>
+                            <span th:text="${unreadAlerts} + ' new reinvestment alerts'">alerts</span>
+                            <i class="bi bi-chevron-right ms-auto"></i>
+                        </a>
+                    </section>
+                </div>
+            </div>
+        </th:block>
+
+        <!--/* ===================== CLAIMS OFFICER ===================== */-->
+        <th:block th:if="${currentUser.role.name() == 'CLAIMS_OFFICER'}">
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-lg-6"><a class="stat stat-lead stat-link" th:href="@{/claims/officer}">
+                    <div class="stat-label">Claims in your queue</div>
+                    <div class="stat-value" th:text="${queueCount}">0</div>
+                    <div class="stat-note">Open the queue <i class="bi bi-arrow-right"></i></div>
+                </a></div>
+                <div class="col-sm-6 col-lg-3"><div class="stat">
+                    <div class="stat-label">Overdue (over 7 days)</div>
+                    <div class="stat-value text-danger" th:text="${overdueCount}">0</div>
+                </div></div>
+                <div class="col-sm-6 col-lg-3"><div class="stat">
+                    <div class="stat-label">Average review time</div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(averageDays, 1, 1)} + ' days'">0</div>
+                </div></div>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <section class="panel panel-flush">
+                        <div class="panel-title-row"><h2>Oldest in the queue</h2><a class="panel-link" th:href="@{/claims/officer}">All claims</a></div>
+                        <div class="table-responsive">
+                            <table class="table">
+                                <thead><tr><th>Claim no.</th><th>Customer</th><th class="num">Days open</th><th>Status</th><th></th></tr></thead>
+                                <tbody>
+                                <tr th:each="c : ${queueTop}">
+                                    <td class="ref" th:text="${c.claimNo}">CLM</td>
+                                    <td th:text="${c.customerName}">name</td>
+                                    <td class="num" th:classappend="${c.daysOpen() > 7} ? 'text-danger fw-semibold'" th:text="${c.daysOpen()}">0</td>
+                                    <td><span th:replace="~{fragments/layout :: status(${c.status})}"></span></td>
+                                    <td class="text-end"><a class="btn btn-sm btn-outline-dark" th:href="@{/claims/officer/{id}/review(id=${c.id})}">Review</a></td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+                <div class="col-lg-4">
+                    <section class="panel">
+                        <h2>Claims by status</h2>
+                        <div class="bar-row bar-row-thin" th:each="e : ${byStatus}">
+                            <span class="bar-label" th:text="${e.key}">status</span>
+                            <div class="bar-track"><div class="bar-fill" th:classappend="${e.key != 'Under Review'} ? 'muted'"
+                                                        th:style="'width:' + ${e.value * 100.0 / maxStatus} + '%'"></div></div>
+                            <span class="bar-value" th:text="${e.value}">0</span>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </th:block>
+
+        <!--/* ===================== FINANCIAL OFFICER ===================== */-->
+        <th:block th:if="${currentUser.role.name() == 'FINANCIAL_OFFICER'}">
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-lg-6"><a class="stat stat-lead stat-link" th:href="@{/payouts/officer}">
+                    <div class="stat-label">Payouts waiting to credit</div>
+                    <div class="stat-value" th:text="${#lists.size(toCredit)}">0</div>
+                    <div class="stat-note" th:text="'RM ' + ${#numbers.formatDecimal(toCreditTotal, 1, 'COMMA', 2, 'POINT')} + ' in total'">total</div>
+                </a></div>
+                <div class="col-sm-6 col-lg-3"><div class="stat">
+                    <div class="stat-label">Transfers to process</div>
+                    <div class="stat-value" th:text="${#lists.size(toTransfer)}">0</div>
+                </div></div>
+                <div class="col-sm-6 col-lg-3"><a class="stat stat-link" th:href="@{/payout-analysis/reconciliation}">
+                    <div class="stat-label">Reconciliation gaps</div>
+                    <div class="stat-value text-danger" th:text="${gapCount}">0</div>
+                </a></div>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <section class="panel">
+                        <div class="panel-title-row"><h2>Waiting to credit</h2><a class="panel-link" th:href="@{/payouts/officer}">All payouts</a></div>
+                        <a class="item-row" th:each="p : ${toCredit}" th:href="@{/payouts/officer}">
+                            <span>
+                                <span class="item-title" th:text="${p.customerName}">name</span>
+                                <span class="ref small text-muted" th:text="${p.payoutNo} + ' · ' + ${p.sourceType}">PAY</span>
+                            </span>
+                            <span class="text-end">
+                                <span class="d-block fw-semibold" th:text="'RM ' + ${#numbers.formatDecimal(p.amount, 1, 'COMMA', 2, 'POINT')}">RM</span>
+                                <span th:replace="~{fragments/layout :: status(${p.status})}"></span>
+                            </span>
+                        </a>
+                    </section>
+                </div>
+                <div class="col-lg-5">
+                    <section class="panel">
+                        <h2>Transfers to process</h2>
+                        <a class="item-row" th:each="w : ${toTransfer}" th:href="@{/payouts/officer}">
+                            <span>
+                                <span class="item-title" th:text="${w.customerName}">name</span>
+                                <span class="small text-muted" th:text="${w.bankName} + ' ' + ${w.maskedAccount}">bank</span>
+                            </span>
+                            <span class="text-end">
+                                <span class="d-block fw-semibold" th:text="'RM ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}">RM</span>
+                                <span th:replace="~{fragments/layout :: status(${w.status})}"></span>
+                            </span>
+                        </a>
+                    </section>
+                </div>
+            </div>
+        </th:block>
+
+        <!--/* ===================== ADMINISTRATOR ===================== */-->
+        <th:block th:if="${currentUser.role.name() == 'ADMIN'}">
+            <div class="row g-3 mb-4">
+                <div class="col-12 col-lg-6"><a class="stat stat-lead stat-link" th:href="@{/security/suspicious}">
+                    <div class="stat-label">Suspicious activity to review</div>
+                    <div class="stat-value" th:text="${#lists.size(newAlerts)}">0</div>
+                    <div class="stat-note">Open the fraud review <i class="bi bi-arrow-right"></i></div>
+                </a></div>
+                <div class="col-sm-4 col-lg-2"><a class="stat stat-link" th:href="@{/users}">
+                    <div class="stat-label">Users</div>
+                    <div class="stat-value" th:text="${userCount}">0</div>
+                </a></div>
+                <div class="col-sm-4 col-lg-2"><div class="stat">
+                    <div class="stat-label">Disabled or frozen</div>
+                    <div class="stat-value" th:text="${blockedCount}">0</div>
+                </div></div>
+                <div class="col-sm-4 col-lg-2"><a class="stat stat-link" th:href="@{/products}">
+                    <div class="stat-label">Active products</div>
+                    <div class="stat-value" th:text="${activeProducts}">0</div>
+                </a></div>
+            </div>
+            <div class="row g-4">
+                <div class="col-lg-6">
+                    <section class="panel">
+                        <div class="panel-title-row"><h2>Flagged patterns</h2><a class="panel-link" th:href="@{/security/suspicious}">Review all</a></div>
+                        <a class="item-row" th:each="a : ${newAlerts}" th:href="@{/security/suspicious}">
+                            <span>
+                                <span class="item-title" th:text="${a.accountName}">name</span>
+                                <span class="small text-muted" th:text="${a.pattern}">pattern</span>
+                            </span>
+                            <span th:replace="~{fragments/layout :: status(${a.risk})}"></span>
+                        </a>
+                    </section>
+                </div>
+                <div class="col-lg-6">
+                    <section class="panel">
+                        <div class="panel-title-row"><h2>Latest security events</h2><a class="panel-link" th:href="@{/security/logs}">All logs</a></div>
+                        <div class="item-row" th:each="l : ${latestLogs}">
+                            <span>
+                                <span class="item-title" th:text="${l.event}">event</span>
+                                <span class="small text-muted" th:text="${l.username} + ' · ' + ${#temporals.format(l.time, 'dd MMM, HH:mm')}">user</span>
+                            </span>
+                            <span th:replace="~{fragments/layout :: status(${l.severity})}"></span>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </th:block>
+
+        <!--/* ===================== SHORTCUTS (every role) ===================== */-->
+        <section class="shortcuts">
+            <h2>Shortcuts</h2>
+            <div class="shortcut-grid">
+                <th:block th:each="group : ${groups}">
+                    <a class="shortcut" th:each="item : ${group.value}" th:href="@{${item.url}}">
+                        <i class="bi" th:classappend="${item.icon}"></i>
+                        <span>
+                            <span class="shortcut-label" th:text="${item.label}">Page</span>
+                            <span class="shortcut-area" th:text="${group.key}">Area</span>
+                        </span>
+                    </a>
+                </th:block>
+            </div>
+        </section>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

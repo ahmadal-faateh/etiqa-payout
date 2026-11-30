@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<!--/*
+  Shared: public landing page at "/" (AuthController.landing). No login needed.
+  Sections: nav, hero, how it works, for customers, for Etiqa teams, call to action, footer.
+  The "#how", "#customers" and "#teams" links jump to sections on this page.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payouts into your eWallet')}"></head>
+<body class="landing">
+
+<!--/* 1. Navigation: logo, page links, one button */-->
+<header class="lp-nav">
+    <a class="brand" th:href="@{/}">
+        <img class="brand-logo" th:src="@{/img/etiqa-logo.png}" alt="Etiqa"><span class="brand-text">PayoutPlus</span>
+    </a>
+    <nav class="lp-links d-none d-md-flex" aria-label="Page sections">
+        <a href="#how">How it works</a>
+        <a href="#customers">For customers</a>
+        <a href="#teams">For Etiqa teams</a>
+    </nav>
+    <a class="btn btn-brand" th:href="@{/login}">Log in</a>
+    <!--/* Phones: the section links move into a small menu (Bootstrap dropdown, no own JavaScript) */-->
+    <div class="dropdown d-md-none">
+        <button class="btn-topbar" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Open menu">
+            <i class="bi bi-list"></i>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item" href="#how">How it works</a></li>
+            <li><a class="dropdown-item" href="#customers">For customers</a></li>
+            <li><a class="dropdown-item" href="#teams">For Etiqa teams</a></li>
+        </ul>
+    </div>
+</header>
+
+<main>
+    <!--/* 2. Hero: text on the left, photo with a sample payout notice on the right */-->
+    <section class="lp-hero">
+        <div class="lp-hero-text">
+            <h1>Claims, refunds and surplus, paid into your eWallet</h1>
+            <p>Etiqa credits approved payouts to your eMoney wallet. Withdraw to your bank, reinvest into a takaful product, and follow every payout from approval to credit.</p>
+            <div class="lp-actions">
+                <a class="btn btn-brand btn-lg" th:href="@{/login}">Log in to your wallet</a>
+                <a class="btn btn-outline-dark btn-lg" href="#how">See how it works</a>
+            </div>
+        </div>
+        <div class="lp-hero-visual">
+            <img class="lp-photo" th:src="@{/img/landing-photo.jpg}" alt="A customer checking her phone">
+            <!--/* A sample notification, built in HTML, showing what a credited payout looks like */-->
+            <div class="lp-notice" aria-hidden="true">
+                <span class="lp-notice-icon"><i class="bi bi-check-lg"></i></span>
+                <span>
+                    <span class="lp-notice-title">Claim payout credited</span>
+                    <span class="ref">PAY-2026-1108</span>
+                </span>
+                <span class="lp-notice-amount">+ RM 2,850.00</span>
+            </div>
+        </div>
+    </section>
+
+    <!--/* 3. How it works: three steps (the order matters, so they are numbered) */-->
+    <section class="lp-section reveal" id="how">
+        <h2>How it works</h2>
+        <ol class="lp-steps">
+            <li>
+                <span class="lp-step-no">1</span>
+                <h3>Your claim is approved</h3>
+                <p>A claims officer checks your documents and approves the claim, refund, surplus or cashback.</p>
+            </li>
+            <li>
+                <span class="lp-step-no">2</span>
+                <h3>It is credited to your eWallet</h3>
+                <p>The finance team credits the payout to your Etiqa eMoney wallet. You can follow each step on the payout timeline.</p>
+            </li>
+            <li>
+                <span class="lp-step-no">3</span>
+                <h3>You decide what happens next</h3>
+                <p>Withdraw to a linked bank account with an OTP, or reinvest into a takaful or insurance product.</p>
+            </li>
+        </ol>
+    </section>
+
+    <!--/* 4. For customers */-->
+    <section class="lp-section lp-split reveal" id="customers">
+        <div>
+            <h2>For customers</h2>
+            <p class="lp-lead">One place for every Etiqa payout, with your balance and history always visible.</p>
+        </div>
+        <ul class="lp-list">
+            <li><i class="bi bi-wallet2"></i><span><strong>eWallet balance and history</strong>Every credit, withdrawal and reinvestment in one list</span></li>
+            <li><i class="bi bi-file-earmark-text"></i><span><strong>Submit and track claims</strong>Upload documents and see when a claim is approved</span></li>
+            <li><i class="bi bi-bank"></i><span><strong>Withdraw to your bank</strong>Link your accounts and confirm each transfer with an OTP</span></li>
+            <li><i class="bi bi-arrow-repeat"></i><span><strong>Reinvest in takaful</strong>Put your payout into a protection or savings product</span></li>
+            <li><i class="bi bi-shield-check"></i><span><strong>Check your login activity</strong>See recent logins and report anything you do not recognise</span></li>
+        </ul>
+    </section>
+
+    <!--/* 5. For Etiqa teams: one column per staff role */-->
+    <section class="lp-section reveal" id="teams">
+        <h2>For Etiqa teams</h2>
+        <!--/* One row per staff role: role on the left, what they do on the right */-->
+        <div class="lp-teams">
+            <div class="lp-team">
+                <h3><i class="bi bi-inboxes"></i>Claims officers</h3>
+                <p>Review documents, request what is missing, approve or reject claims, and watch processing times.</p>
+            </div>
+            <div class="lp-team">
+                <h3><i class="bi bi-cash-stack"></i>Financial officers</h3>
+                <p>Create payout records, credit wallets, process bank transfers, reconcile the ledger and prepare monthly BNM / RMiT reports.</p>
+            </div>
+            <div class="lp-team">
+                <h3><i class="bi bi-people"></i>Administrators</h3>
+                <p>Manage users and roles, maintain takaful products, review suspicious activity and export claim trends.</p>
+            </div>
+        </div>
+    </section>
+
+    <!--/* 6. Call to action */-->
+    <section class="lp-cta reveal">
+        <div>
+            <h2>Check your payouts</h2>
+            <p>Log in to see your balance, your claims and every payout on its way to you.</p>
+        </div>
+        <a class="btn btn-dark btn-lg" th:href="@{/login}">Log in</a>
+    </section>
+</main>
+
+<!--/* 7. Footer */-->
+<footer class="lp-footer">
+    <img class="brand-logo" th:src="@{/img/etiqa-logo.png}" alt="Etiqa">
+    <span>Etiqa PayoutPlus</span>
+</footer>
+
+<script th:replace="~{fragments/layout :: scripts}"></script>
+<script>
+    // 1. Nav bar: transparent at the top of the page, frosted glass after you scroll a little
+    var nav = document.querySelector('.lp-nav');
+    function updateNav() {
+        nav.classList.toggle('scrolled', window.scrollY > 8);
+    }
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+
+    // 2. Sections with class "reveal" fade in when they scroll into view
+    document.documentElement.classList.add('js');
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                observer.unobserve(entry.target);   // animate once only
+            }
+        });
+    }, { threshold: 0.15 });
+    document.querySelectorAll('.reveal').forEach(function (el) { observer.observe(el); });
+</script>
+</body>
+</html>
