@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!--/* M5 (Faateh) UC014 step 2 of 3: confirm with OTP. Wrong OTP comes back here with an error; correct OTP goes to withdraw-result.html */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Confirm withdrawal')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <a class="breadcrumb-link" th:href="@{/payouts/withdraw}"><i class="bi bi-arrow-left"></i> Change amount or bank</a>
+        <div class="page-head mt-2">
+            <div>
+                <h1>Enter your OTP</h1>
+                <p>We sent a 6-digit code to your registered phone number</p>
+                <ol th:replace="~{fragments/layout :: withdrawSteps(2)}"></ol>
+            </div>
+        </div>
+
+        <div class="panel" style="max-width: 520px">
+            <dl class="row mb-3">
+                <dt class="col-5 text-muted fw-normal">Amount</dt>
+                <dd class="col-7 fw-bold" th:text="'RM ' + ${#numbers.formatDecimal(amount, 1, 'COMMA', 2, 'POINT')}">RM 0.00</dd>
+                <dt class="col-5 text-muted fw-normal">To</dt>
+                <dd class="col-7" th:text="${bank.bankName} + ' ' + ${bank.maskedNumber()}">Bank</dd>
+            </dl>
+            <form th:action="@{/payouts/withdraw/otp}" method="post">
+                <!--/* Carry the amount and bank to the next step */-->
+                <input type="hidden" name="bankId" th:value="${bank.id}">
+                <input type="hidden" name="amount" th:value="${amount}">
+                <label class="form-label" for="otp">One-time password</label>
+                <input class="form-control otp-input" id="otp" name="otp" maxlength="6" inputmode="numeric"
+                       required autofocus placeholder="------">
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-brand">Confirm withdrawal</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/payouts/wallet}">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

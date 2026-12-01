@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<!--/* M5 (Faateh) UC015: financial officer - payout records (credit wallet) and withdrawal transfers (send to bank). */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payouts and transfers')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>Payouts and transfers</h1>
+                <p>Create payout records, credit customer eWallets and process withdrawal transfers</p>
+            </div>
+            <a class="btn btn-brand" th:href="@{/payouts/officer/new}"><i class="bi bi-plus-lg"></i> New payout record</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-4"><div class="stat stat-lead"><div class="stat-label">Waiting to credit</div><div class="stat-value" th:text="${pendingCredits}">0</div></div></div>
+            <div class="col-sm-4 col-lg"><div class="stat"><div class="stat-label">Transfers to process</div><div class="stat-value" th:text="${pendingTransfers}">0</div></div></div>
+            <div class="col-sm-4 col-lg"><div class="stat"><div class="stat-label">Payout records</div><div class="stat-value" th:text="${#lists.size(payouts)}">0</div></div></div>
+            <div class="col-sm-4 col-lg"><div class="stat"><div class="stat-label">Withdrawal requests</div><div class="stat-value" th:text="${#lists.size(withdrawals)}">0</div></div></div>
+        </div>
+
+        <!--/* Bootstrap tabs: switch between the two tables without leaving the page */-->
+        <ul class="nav nav-tabs mb-0" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-payouts" type="button">Payout records</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-transfers" type="button">Withdrawal transfers</button></li>
+        </ul>
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="tab-payouts">
+                <div class="panel panel-flush">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                            <tr><th>Payout no.</th><th>Customer</th><th>Source</th><th>Source ref.</th><th>Created</th><th class="num">Amount</th><th>Status</th><th class="text-end">Action</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${payouts}">
+                                <td class="ref" th:text="${p.payoutNo}">PAY</td>
+                                <td th:text="${p.customerName}">name</td>
+                                <td th:text="${p.sourceType}">type</td>
+                                <td class="ref" th:text="${p.sourceRef}">ref</td>
+                                <td class="text-nowrap" th:text="${#temporals.format(p.createdOn, 'dd MMM yyyy')}">date</td>
+                                <td class="num" th:text="'RM ' + ${#numbers.formatDecimal(p.amount, 1, 'COMMA', 2, 'POINT')}">RM</td>
+                                <td><span th:replace="~{fragments/layout :: status(${p.status})}"></span></td>
+                                <td>
+                                    <div class="actions">
+                                        <!--/* Only payouts that are not yet credited can be credited */-->
+                                        <form th:if="${p.status != 'Credited'}" th:action="@{/payouts/officer/{id}/credit(id=${p.id})}" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-dark"
+                                                    th:text="${p.status == 'Failed'} ? 'Retry credit' : 'Credit wallet'">Credit wallet</button>
+                                        </form>
+                                        <span th:if="${p.status == 'Credited'}" class="done-text">Done</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="tab-transfers">
+                <div class="panel panel-flush">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                            <tr><th>Reference</th><th>Customer</th><th>Bank</th><th>Requested</th><th class="num">Amount</th><th>Status</th><th class="text-end">Action</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="w : ${withdrawals}">
+                                <td class="ref" th:text="${w.reference}">WD</td>
+                                <td th:text="${w.customerName}">name</td>
+                                <td th:text="${w.bankName} + ' ' + ${w.maskedAccount}">bank</td>
+                                <td class="text-nowrap" th:text="${#temporals.format(w.requestedAt, 'dd MMM yyyy, HH:mm')}">date</td>
+                                <td class="num" th:text="'RM ' + ${#numbers.formatDecimal(w.amount, 1, 'COMMA', 2, 'POINT')}">RM</td>
+                                <td><span th:replace="~{fragments/layout :: status(${w.status})}"></span></td>
+                                <td>
+                                    <div class="actions">
+                                        <form th:if="${w.status != 'Transferred'}" th:action="@{/payouts/officer/withdrawals/{id}/transfer(id=${w.id})}" method="post">
+                                            <button type="submit" class="btn btn-sm btn-outline-dark"
+                                                    th:text="${w.status == 'Failed'} ? 'Retry transfer' : 'Process transfer'">Process</button>
+                                        </form>
+                                        <span th:if="${w.status == 'Transferred'}" class="done-text">Done</span>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

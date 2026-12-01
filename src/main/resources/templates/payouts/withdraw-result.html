@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<!--/* M5 (Faateh) UC014 step 3 of 3: withdrawal receipt */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Withdrawal submitted')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <h1>Withdrawal submitted</h1>
+                <p>A financial officer will process the transfer to your bank</p>
+                <ol th:replace="~{fragments/layout :: withdrawSteps(3)}"></ol>
+            </div>
+        </div>
+
+        <div class="panel" style="max-width: 560px">
+            <div class="d-flex align-items-center gap-3 mb-3">
+                <i class="bi bi-check-circle-fill text-success" style="font-size: 2rem"></i>
+                <div>
+                    <div class="fw-bold fs-5" th:text="'RM ' + ${#numbers.formatDecimal(amount, 1, 'COMMA', 2, 'POINT')}">RM 0.00</div>
+                    <div class="text-muted">is on its way</div>
+                </div>
+            </div>
+            <dl class="row mb-0">
+                <dt class="col-5 text-muted fw-normal">Reference</dt><dd class="col-7" th:text="${reference}">WD</dd>
+                <dt class="col-5 text-muted fw-normal">To</dt><dd class="col-7" th:text="${bank.bankName} + ' ' + ${bank.maskedNumber()}">Bank</dd>
+                <dt class="col-5 text-muted fw-normal">Status</dt><dd class="col-7"><span th:replace="~{fragments/layout :: status('Pending Transfer')}"></span></dd>
+                <dt class="col-5 text-muted fw-normal">New wallet balance</dt>
+                <dd class="col-7" th:text="'RM ' + ${#numbers.formatDecimal(newBalance, 1, 'COMMA', 2, 'POINT')}">RM 0.00</dd>
+            </dl>
+            <div class="form-actions">
+                <a class="btn btn-brand" th:href="@{/payouts/wallet}">Back to wallet</a>
+                <a class="btn btn-outline-dark" th:href="@{/payout-analysis/timeline}">Track my payouts</a>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

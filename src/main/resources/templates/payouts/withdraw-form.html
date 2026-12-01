@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<!--/* M5 (Faateh) UC014 step 1 of 3: choose bank account and amount. Next: withdraw-otp.html */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Withdraw')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <a class="breadcrumb-link" th:href="@{/payouts/wallet}"><i class="bi bi-arrow-left"></i> My wallet</a>
+        <div class="page-head mt-2">
+            <div>
+                <h1>Withdraw to bank</h1>
+                <p>Move money from your eWallet to a linked bank account. You will confirm with an OTP.</p>
+                <ol th:replace="~{fragments/layout :: withdrawSteps(1)}"></ol>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="panel">
+                    <form th:action="@{/payouts/withdraw}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">To bank account</label>
+                            <div class="form-check border rounded p-3 ps-5 mb-2" th:each="b : ${bankAccounts}">
+                                <input class="form-check-input" type="radio" name="bankId" required
+                                       th:id="'bank' + ${b.id}" th:value="${b.id}" th:checked="${b.primary}">
+                                <label class="form-check-label w-100" th:for="'bank' + ${b.id}">
+                                    <strong th:text="${b.bankName}">Bank</strong>
+                                    <span class="text-muted" th:text="' ' + ${b.maskedNumber()}">**** 1234</span>
+                                    <th:block th:if="${b.primary}"><span th:replace="~{fragments/layout :: status('Primary')}"></span></th:block>
+                                </label>
+                            </div>
+                            <a class="small" th:href="@{/payouts/banks/new}">+ Add another bank account</a>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="amount">Amount (RM)</label>
+                            <input class="form-control form-control-lg" id="amount" name="amount" type="number"
+                                   step="0.01" min="0.01" th:max="${balance}" required placeholder="0.00">
+                            <div class="form-text">Available: RM <span th:text="${#numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                        </div>
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-brand">Continue <i class="bi bi-arrow-right"></i></button>
+                            <a class="btn btn-outline-secondary" th:href="@{/payouts/wallet}">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="stat mb-3">
+                    <div class="stat-label">Wallet balance</div>
+                    <div class="stat-value" th:text="'RM ' + ${#numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT')}">RM 0.00</div>
+                </div>
+                <div class="disclosure">
+                    <strong>Before you withdraw</strong><br>
+                    Transfers usually arrive
+                    within 1 working day. eMoney is regulated under the Bank Negara Malaysia eMoney framework.
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

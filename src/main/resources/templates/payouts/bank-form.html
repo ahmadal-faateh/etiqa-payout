@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--/*
+  M5 (Faateh) UC013: one form for both "add" and "edit".
+  If the controller passes bank = null we are adding; otherwise the fields are pre-filled.
+*/-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${bank == null} ? 'Add bank account' : 'Edit bank account')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <a class="breadcrumb-link" th:href="@{/payouts/banks}"><i class="bi bi-arrow-left"></i> Bank accounts</a>
+        <div class="page-head mt-2">
+            <div>
+                <h1 th:text="${bank == null} ? 'Add bank account' : 'Edit bank account'">Bank account</h1>
+                <p>The account must be in your own name</p>
+            </div>
+        </div>
+
+        <div class="panel" style="max-width: 640px">
+            <form th:action="@{/payouts/banks/save}" method="post">
+                <input type="hidden" name="id" th:value="${bank?.id}">
+                <div class="mb-3">
+                    <label class="form-label" for="bankName">Bank</label>
+                    <select class="form-select" id="bankName" name="bankName" required>
+                        <option value="">Choose a bank</option>
+                        <option th:each="name : ${bankNames}" th:value="${name}" th:text="${name}"
+                                th:selected="${bank != null and bank.bankName == name}">Bank</option>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="accountHolder">Account holder name</label>
+                    <input class="form-control" id="accountHolder" name="accountHolder" required
+                           th:value="${bank != null} ? ${bank.accountHolder} : ${currentUser.fullName}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="accountNumber">Account number</label>
+                    <input class="form-control" id="accountNumber" name="accountNumber" required inputmode="numeric"
+                           th:value="${bank?.accountNumber}" placeholder="e.g. 1142 8833 4821">
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" id="primary" name="primary"
+                           th:checked="${bank?.primary}">
+                    <label class="form-check-label" for="primary">Use as my primary account for withdrawals</label>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-brand">Save account</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/payouts/banks}">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

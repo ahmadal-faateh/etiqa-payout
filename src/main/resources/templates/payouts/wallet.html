@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<!--/* M5 (Faateh): customer eWallet - balance, quick actions and transaction history. Controller: WalletController.wallet() */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My wallet')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>My eWallet</h1>
+                <p>Payouts from Etiqa are credited here. Withdraw to your bank or reinvest them.</p>
+            </div>
+        </div>
+
+        <!--/* Balance: big figure on the left, round quick actions on the right (styles: .balance-hero, .qa) */-->
+        <section class="balance-hero">
+            <div>
+                <div class="balance-label">Available balance</div>
+                <div class="balance-amount"><span class="cur">RM</span><span th:text="${#numbers.formatDecimal(balance, 1, 'COMMA', 2, 'POINT')}">0.00</span></div>
+                <div class="balance-sub">Etiqa eMoney wallet &middot; <span class="ref">**** 3021</span></div>
+            </div>
+            <nav class="quick-actions" aria-label="Wallet actions">
+                <a class="qa primary" th:href="@{/payouts/withdraw}"><span class="qa-icon"><i class="bi bi-arrow-up-right"></i></span>Withdraw</a>
+                <a class="qa" th:href="@{/reinvestments/new}"><span class="qa-icon"><i class="bi bi-arrow-repeat"></i></span>Reinvest</a>
+                <a class="qa" th:href="@{/payout-analysis/timeline}"><span class="qa-icon"><i class="bi bi-signpost-split"></i></span>Track</a>
+                <a class="qa" th:href="@{/payouts/banks}"><span class="qa-icon"><i class="bi bi-bank"></i></span>Banks</a>
+            </nav>
+        </section>
+
+        <div class="wallet-facts">
+            <div class="fact">
+                <span>Last credit</span>
+                <span><span th:text="'RM ' + ${#numbers.formatDecimal(transactions[0].amount, 1, 'COMMA', 2, 'POINT')}">RM</span>
+                    &middot; <span class="ref" th:text="${transactions[0].reference}">TXN</span></span>
+            </div>
+            <div class="fact"><span>Transactions shown</span><span th:text="${#lists.size(transactions)}">0</span></div>
+            <div class="fact"><span>Wallet type</span><span>Closed-loop eMoney (BNM)</span></div>
+        </div>
+
+        <div class="panel panel-flush">
+            <h2>Transaction history</h2>
+            <div class="table-responsive mt-3">
+                <table class="table">
+                    <thead>
+                    <tr><th>Date</th><th>Reference</th><th>Type</th><th>Description</th><th class="num">Amount</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="t : ${transactions}">
+                        <td class="text-nowrap" th:text="${#temporals.format(t.time, 'dd MMM yyyy, HH:mm')}">date</td>
+                        <td class="ref" th:text="${t.reference}">ref</td>
+                        <td th:text="${t.type}">type</td>
+                        <td th:text="${t.description}">desc</td>
+                        <!--/* Green for money in, default colour for money out */-->
+                        <td class="num fw-semibold" th:classappend="${t.amount.signum() > 0} ? 'text-success'"
+                            th:text="(${t.amount.signum() > 0} ? '+ RM ' : '- RM ') + ${#numbers.formatDecimal(t.amount.abs(), 1, 'COMMA', 2, 'POINT')}">amount</td>
+                        <td><span th:replace="~{fragments/layout :: status(${t.status})}"></span></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

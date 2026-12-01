@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--/* M5 (Faateh) UC013: list of linked bank accounts with edit / remove. Controller: WalletController.bankList() */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Bank accounts')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>Linked bank accounts</h1>
+                <p>Withdrawals are sent to one of these accounts. Account numbers are masked for your security.</p>
+            </div>
+            <a class="btn btn-brand" th:href="@{/payouts/banks/new}"><i class="bi bi-plus-lg"></i> Add bank account</a>
+        </div>
+
+        <div class="panel panel-flush">
+            <table class="table">
+                <thead>
+                <tr><th>Bank</th><th>Account holder</th><th>Account number</th><th>Use</th><th class="text-end">Actions</th></tr>
+                </thead>
+                <tbody>
+                <tr th:each="b : ${bankAccounts}">
+                    <td class="fw-semibold" th:text="${b.bankName}">Bank</td>
+                    <td th:text="${b.accountHolder}">Holder</td>
+                    <td th:text="${b.maskedNumber()}">**** 1234</td>
+                    <!--/* th:block = a wrapper that disappears from the output; used so th:if runs before th:replace */-->
+                    <td><th:block th:if="${b.primary}"><span th:replace="~{fragments/layout :: status('Primary')}"></span></th:block></td>
+                    <td>
+                        <div class="actions">
+                            <a class="btn btn-sm btn-outline-dark" th:href="@{/payouts/banks/{id}/edit(id=${b.id})}"><i class="bi bi-pencil"></i> Edit</a>
+                            <form th:action="@{/payouts/banks/{id}/delete(id=${b.id})}" method="post"
+                                  onsubmit="return confirm('Remove this bank account?')">
+                                <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Remove</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <a class="btn btn-outline-dark" th:href="@{/payouts/withdraw}"><i class="bi bi-box-arrow-up-right"></i> Withdraw to a bank account</a>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
