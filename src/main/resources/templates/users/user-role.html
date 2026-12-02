@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--/* M1 (Hady) UC002: assign a role and account status to one user. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Role and status')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <a class="breadcrumb-link" th:href="@{/users}"><i class="bi bi-arrow-left"></i> User accounts</a>
+        <div class="page-head mt-2">
+            <div>
+                <h1>Role and status</h1>
+                <p><strong th:text="${user.fullName}">name</strong> &middot; <span th:text="${user.email}">email</span></p>
+            </div>
+        </div>
+
+        <form th:action="@{/users/{id}/role(id=${user.id})}" method="post" style="max-width: 760px">
+            <div class="panel">
+                <h2>Role</h2>
+                <p class="text-muted small">The role decides which pages the user can open.</p>
+                <div class="row g-2">
+                    <div class="col-md-6" th:each="r : ${roles}">
+                        <div class="form-check border rounded p-3 ps-5 h-100">
+                            <input class="form-check-input" type="radio" name="role" th:id="'role-' + ${r}"
+                                   th:value="${r}" th:checked="${user.role == r}">
+                            <label class="form-check-label" th:for="'role-' + ${r}">
+                                <strong th:text="${r.label}">Role</strong><br>
+                                <!--/* Short description of what each role can do */-->
+                                <small class="text-muted" th:switch="${r.name()}">
+                                    <span th:case="'ADMIN'">Users, products, security analysis, reports</span>
+                                    <span th:case="'CUSTOMER'">Claims, wallet, withdrawal, reinvestment</span>
+                                    <span th:case="'CLAIMS_OFFICER'">Claim review, decisions, claims analytics</span>
+                                    <span th:case="'FINANCIAL_OFFICER'">Payout crediting, transfers, reconciliation</span>
+                                </small>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h2>Account status</h2>
+                <select class="form-select" name="status" style="max-width: 280px">
+                    <option th:each="s : ${ {'Active', 'Disabled', 'Frozen'} }" th:value="${s}" th:text="${s}"
+                            th:selected="${user.status == s}">status</option>
+                </select>
+                <div class="form-text">Disabled users cannot log in. Frozen accounts cannot withdraw (set after a fraud review).</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-brand">Save role and status</button>
+                <a class="btn btn-outline-secondary" th:href="@{/users}">Cancel</a>
+            </div>
+        </form>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

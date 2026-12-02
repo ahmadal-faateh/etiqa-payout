@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<!--/* M1 (Hady) UC001: create or edit a user. user = null means "create" mode. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${user == null} ? 'Add user' : 'Edit user')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <a class="breadcrumb-link" th:href="@{/users}"><i class="bi bi-arrow-left"></i> User accounts</a>
+        <div class="page-head mt-2">
+            <div>
+                <h1 th:text="${user == null} ? 'Add user' : 'Edit ' + ${user.fullName}">User</h1>
+                <p>Staff accounts use an @etiqa email address</p>
+            </div>
+        </div>
+
+        <div class="panel" style="max-width: 760px">
+            <form th:action="@{/users/save}" method="post">
+                <input type="hidden" name="id" th:value="${user?.id}">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label" for="fullName">Full name</label>
+                        <input class="form-control" id="fullName" name="fullName" required th:value="${user?.fullName}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="username">Username</label>
+                        <input class="form-control" id="username" name="username" required th:value="${user?.username}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="email">Email</label>
+                        <input class="form-control" id="email" name="email" type="email" required th:value="${user?.email}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="phone">Phone (for OTP)</label>
+                        <input class="form-control" id="phone" name="phone" required th:value="${user?.phone}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label" for="role">Role</label>
+                        <select class="form-select" id="role" name="role" required>
+                            <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}"
+                                    th:selected="${user != null and user.role == r}">Role</option>
+                        </select>
+                    </div>
+                    <!--/* A temporary password is only needed when creating a user */-->
+                    <div class="col-md-6" th:if="${user == null}">
+                        <label class="form-label" for="password">Temporary password</label>
+                        <input class="form-control" id="password" name="password" type="password" required>
+                        <div class="form-text">The user must change it on first login.</div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-brand" th:text="${user == null} ? 'Create user' : 'Save changes'">Save</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/users}">Cancel</a>
+                </div>
+            </form>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!--/* M1 (Hady) UC001: admin list of all users with filter, edit, role, disable and delete. Controller: UserController.userList() */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>User accounts</h1>
+                <p>Create, edit, disable and delete accounts for customers and staff</p>
+            </div>
+            <a class="btn btn-brand" th:href="@{/users/new}"><i class="bi bi-person-plus"></i> Add user</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-6"><div class="stat stat-lead"><div class="stat-label">Total users</div><div class="stat-value" th:text="${totalUsers}">0</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label">Active</div><div class="stat-value" th:text="${activeUsers}">0</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label">Disabled or frozen</div><div class="stat-value" th:text="${blockedUsers}">0</div></div></div>
+        </div>
+
+        <!--/* Filter: a GET form, so the chosen role appears in the URL (?role=CUSTOMER) */-->
+        <form th:action="@{/users}" method="get" class="d-flex gap-2 mb-3" style="max-width: 420px">
+            <select class="form-select" name="role">
+                <option value="">All roles</option>
+                <option th:each="r : ${roles}" th:value="${r}" th:text="${r.label}" th:selected="${r == selectedRole}">Role</option>
+            </select>
+            <button type="submit" class="btn btn-outline-dark">Filter</button>
+        </form>
+
+        <div class="panel panel-flush">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Created</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="u : ${users}">
+                        <td class="fw-semibold" th:text="${u.fullName}">name</td>
+                        <td th:text="${u.username}">username</td>
+                        <td th:text="${u.email}">email</td>
+                        <td th:text="${u.role.label}">role</td>
+                        <td><span th:replace="~{fragments/layout :: status(${u.status})}"></span></td>
+                        <td class="text-nowrap" th:text="${#temporals.format(u.createdOn, 'dd MMM yyyy')}">date</td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-sm btn-outline-dark" th:href="@{/users/{id}/edit(id=${u.id})}" title="Edit"><i class="bi bi-pencil"></i></a>
+                                <a class="btn btn-sm btn-outline-dark" th:href="@{/users/{id}/role(id=${u.id})}">Role &amp; status</a>
+                                <form th:action="@{/users/{id}/toggle-status(id=${u.id})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                            th:text="${u.status == 'Active'} ? 'Disable' : 'Enable'">Disable</button>
+                                </form>
+                                <form th:action="@{/users/{id}/delete(id=${u.id})}" method="post"
+                                      onsubmit="return confirm('Delete this user permanently?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
