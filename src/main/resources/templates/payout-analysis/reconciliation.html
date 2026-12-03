@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--/* M4 (Faateh) UC011: compare the payout ledger with bank records and flag gaps. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reconciliation')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>Reconciliation</h1>
+                <p>Our payout ledger compared with the bank statement for November 2026</p>
+            </div>
+            <form th:action="@{/payout-analysis/reconciliation/run}" method="post" class="m-0">
+                <button type="submit" class="btn btn-brand"><i class="bi bi-arrow-repeat"></i> Run reconciliation</button>
+            </form>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label">Matched</div><div class="stat-value text-success" th:text="${matched}">0</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label">Gaps flagged</div><div class="stat-value text-danger" th:text="${gaps}">0</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label">Ledger total</div><div class="stat-value" th:text="'RM ' + ${#numbers.formatDecimal(ledgerTotal, 1, 'COMMA', 2, 'POINT')}">RM</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label">Bank total</div><div class="stat-value" th:text="'RM ' + ${#numbers.formatDecimal(bankTotal, 1, 'COMMA', 2, 'POINT')}">RM</div></div></div>
+        </div>
+
+        <div class="panel panel-flush">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr><th>Reference</th><th>Description</th><th class="num">Ledger</th><th class="num">Bank</th><th>Result</th><th class="text-end">Action</th></tr>
+                    </thead>
+                    <tbody>
+                    <!--/* Gap rows are highlighted so the officer sees them first */-->
+                    <tr th:each="i : ${items}" th:classappend="${i.isGap()} ? 'table-warning'">
+                        <td class="ref" th:text="${i.reference}">ref</td>
+                        <td th:text="${i.description}">desc</td>
+                        <td class="num" th:text="${i.ledgerAmount != null} ? 'RM ' + ${#numbers.formatDecimal(i.ledgerAmount, 1, 'COMMA', 2, 'POINT')} : '-'">RM</td>
+                        <td class="num" th:text="${i.bankAmount != null} ? 'RM ' + ${#numbers.formatDecimal(i.bankAmount, 1, 'COMMA', 2, 'POINT')} : '-'">RM</td>
+                        <td><span th:replace="~{fragments/layout :: status(${i.result})}"></span></td>
+                        <td>
+                            <div class="actions">
+                                <form th:if="${i.isGap()}" th:action="@{/payout-analysis/reconciliation/{ref}/investigate(ref=${i.reference})}" method="post">
+                                    <button type="submit" class="btn btn-sm btn-outline-dark">Investigate</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <a class="btn btn-outline-dark" th:href="@{/payout-analysis/report}"><i class="bi bi-file-earmark-bar-graph"></i> Go to monthly payout report</a>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

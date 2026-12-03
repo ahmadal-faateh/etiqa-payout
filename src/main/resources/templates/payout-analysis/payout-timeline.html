@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<!--/* M4 (Faateh) UC010: customer follows a payout step by step. Left: list of payouts. Right: timeline of the selected one. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Payout timeline')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <h1>Track my payouts</h1>
+                <p>See where each payout is, from approval until it reaches your eWallet</p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="panel panel-flush">
+                    <h2>My payouts</h2>
+                    <div class="list-group list-group-flush mt-3">
+                        <!--/* Clicking a payout reloads the page with ?id=... */-->
+                        <a th:each="p : ${payouts}" th:href="@{/payout-analysis/timeline(id=${p.id})}"
+                           class="list-group-item list-group-item-action d-flex justify-content-between align-items-center py-3"
+                           th:classappend="${p.id == selected.id} ? 'is-selected'">
+                            <span>
+                                <span class="ref" th:text="${p.payoutNo}">PAY</span><br>
+                                <small class="text-muted" th:text="${p.sourceType} + ' · ' + ${#temporals.format(p.createdOn, 'dd MMM yyyy')}">type</small>
+                            </span>
+                            <span class="text-end">
+                                <span class="fw-semibold" th:text="'RM ' + ${#numbers.formatDecimal(p.amount, 1, 'COMMA', 2, 'POINT')}">RM</span><br>
+                                <span th:replace="~{fragments/layout :: status(${p.status})}"></span>
+                            </span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <!--/* Styled like a printed receipt: .receipt, dashed tear line under the header */-->
+                <div class="receipt">
+                    <div class="receipt-head">
+                        <div>
+                            <div class="ref text-muted" th:text="${selected.payoutNo}">PAY</div>
+                            <div class="big" th:text="'RM ' + ${#numbers.formatDecimal(selected.amount, 1, 'COMMA', 2, 'POINT')}">RM</div>
+                            <div class="small text-muted mt-1">
+                                <span th:text="${selected.sourceType}">source</span> &middot;
+                                <span class="ref" th:text="${selected.sourceRef}">ref</span>
+                            </div>
+                        </div>
+                        <span th:replace="~{fragments/layout :: status(${selected.status})}"></span>
+                    </div>
+
+                    <ol class="timeline">
+                        <li th:each="s, it : ${steps}" th:classappend="${s.done} ? 'done'">
+                            <span class="dot">
+                                <i th:if="${s.done}" class="bi bi-check-lg"></i>
+                                <span th:unless="${s.done}" th:text="${it.count}">1</span>
+                            </span>
+                            <div class="step-title" th:text="${s.title}">Step</div>
+                            <div class="step-meta" th:text="${s.detail}">detail</div>
+                            <div class="step-time" th:if="${s.time != null}" th:text="${#temporals.format(s.time, 'dd MMM yyyy, HH:mm')}">time</div>
+                        </li>
+                    </ol>
+
+                    <div class="form-actions" th:if="${selected.status == 'Credited'}">
+                        <a class="btn btn-brand" th:href="@{/payouts/withdraw}">Withdraw to bank</a>
+                        <a class="btn btn-outline-dark" th:href="@{/reinvestments/new}">Reinvest</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
