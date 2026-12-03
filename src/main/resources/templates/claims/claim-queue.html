@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<!--/* M3 (Harith) claims officer queue: open claims, oldest first. Each row leads to review (UC008) or decision (UC009). */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Claims queue')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>Claims queue</h1>
+                <p>Check documents first, then approve or reject based on policy rules</p>
+            </div>
+            <a class="btn btn-outline-dark" th:href="@{/claims-analytics/dashboard}"><i class="bi bi-bar-chart"></i> Claims dashboard</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-6"><div class="stat stat-lead"><div class="stat-label">In queue</div><div class="stat-value" th:text="${#lists.size(claims)}">0</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label">Under review</div><div class="stat-value" th:text="${underReview}">0</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label">Pending documents</div><div class="stat-value" th:text="${pending}">0</div></div></div>
+        </div>
+
+        <div class="panel panel-flush">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr><th>Claim no.</th><th>Customer</th><th>Type</th><th class="num">Amount</th><th>Submitted</th><th class="num">Days open</th><th>Status</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${claims}">
+                        <td class="ref" th:text="${c.claimNo}">CLM</td>
+                        <td th:text="${c.customerName}">name</td>
+                        <td th:text="${c.claimType}">type</td>
+                        <td class="num" th:text="'RM ' + ${#numbers.formatDecimal(c.amount, 1, 'COMMA', 2, 'POINT')}">RM</td>
+                        <td class="text-nowrap" th:text="${#temporals.format(c.submittedOn, 'dd MMM yyyy')}">date</td>
+                        <td class="num" th:classappend="${c.daysOpen() > 7} ? 'text-danger fw-bold'" th:text="${c.daysOpen()}">0</td>
+                        <td><span th:replace="~{fragments/layout :: status(${c.status})}"></span></td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-sm btn-outline-dark" th:href="@{/claims/officer/{id}/review(id=${c.id})}">Review documents</a>
+                                <a class="btn btn-sm btn-outline-dark" th:href="@{/claims/officer/{id}/decision(id=${c.id})}">Decide</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

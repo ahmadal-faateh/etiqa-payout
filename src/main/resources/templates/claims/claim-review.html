@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--/* M3 (Harith) UC008: claims officer checks documents and requests missing ones. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Review claim')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+        <a class="breadcrumb-link" th:href="@{/claims/officer}"><i class="bi bi-arrow-left"></i> Claims queue</a>
+        <div class="page-head mt-2">
+            <div>
+                <h1 th:text="'Review ' + ${claim.claimNo}">Review</h1>
+                <p><span th:text="${claim.customerName}">name</span> &middot; <span th:text="${claim.claimType}">type</span></p>
+            </div>
+            <span th:replace="~{fragments/layout :: status(${claim.status})}"></span>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-5">
+                <div class="panel">
+                    <h2>Claim details</h2>
+                    <dl class="row mb-0">
+                        <dt class="col-5 text-muted fw-normal">Policy</dt><dd class="col-7" th:text="${claim.policyNo}">p</dd>
+                        <dt class="col-5 text-muted fw-normal">Amount</dt><dd class="col-7 fw-bold" th:text="'RM ' + ${#numbers.formatDecimal(claim.amount, 1, 'COMMA', 2, 'POINT')}">RM</dd>
+                        <dt class="col-5 text-muted fw-normal">Incident date</dt><dd class="col-7" th:text="${#temporals.format(claim.incidentDate, 'dd MMM yyyy')}">d</dd>
+                        <dt class="col-5 text-muted fw-normal">Submitted</dt><dd class="col-7" th:text="${#temporals.format(claim.submittedOn, 'dd MMM yyyy')}">d</dd>
+                        <dt class="col-5 text-muted fw-normal">Description</dt><dd class="col-7" th:text="${claim.description}">desc</dd>
+                    </dl>
+                </div>
+            </div>
+            <div class="col-lg-7">
+                <div class="panel">
+                    <h2>Documents</h2>
+                    <!--/* Tick the documents that are missing, then ask the customer for them */-->
+                    <form th:action="@{/claims/officer/{id}/request-documents(id=${claim.id})}" method="post">
+                        <ul class="list-group mb-3">
+                            <li class="list-group-item d-flex align-items-center gap-3" th:each="doc, it : ${claim.documents}">
+                                <input class="form-check-input m-0" type="checkbox" name="missing" th:value="${doc.name}"
+                                       th:id="'doc' + ${it.index}" th:checked="${!doc.received}">
+                                <label class="flex-grow-1" th:for="'doc' + ${it.index}">
+                                    <strong th:text="${doc.name}">doc</strong><br>
+                                    <small th:if="${doc.received}" class="text-muted"><i class="bi bi-file-earmark-pdf"></i> <span th:text="${doc.fileName}">file</span></small>
+                                    <small th:unless="${doc.received}" class="text-danger">Not received</small>
+                                </label>
+                                <span th:replace="~{fragments/layout :: status(${doc.received} ? 'Received' : 'Missing')}"></span>
+                            </li>
+                        </ul>
+                        <label class="form-label" for="note">Message to customer</label>
+                        <textarea class="form-control mb-3" id="note" name="note" rows="2" placeholder="e.g. Please upload a clearer copy of the hospital bill."></textarea>
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-outline-dark"><i class="bi bi-envelope"></i> Request ticked documents</button>
+                            <a class="btn btn-brand" th:href="@{/claims/officer/{id}/decision(id=${claim.id})}">Documents OK, go to decision <i class="bi bi-arrow-right"></i></a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

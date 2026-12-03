@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<!--/* M3 (Harith) UC009: approve or reject a claim against a policy rule checklist. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Claim decision')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <a class="breadcrumb-link" th:href="@{/claims/officer/{id}/review(id=${claim.id})}"><i class="bi bi-arrow-left"></i> Back to document review</a>
+        <div class="page-head mt-2">
+            <div>
+                <h1 th:text="'Decide ' + ${claim.claimNo}">Decide</h1>
+                <p>
+                    <span th:text="${claim.customerName}">name</span> &middot;
+                    <span th:text="${claim.claimType}">type</span> &middot;
+                    <strong th:text="'RM ' + ${#numbers.formatDecimal(claim.amount, 1, 'COMMA', 2, 'POINT')}">RM</strong>
+                </p>
+            </div>
+        </div>
+
+        <form th:action="@{/claims/officer/{id}/decision(id=${claim.id})}" method="post" style="max-width: 820px">
+            <div class="panel">
+                <h2>Policy rules</h2>
+                <ul class="list-group">
+                    <!--/* Checked automatically from the claim data */-->
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>All required documents received</span>
+                        <span th:replace="~{fragments/layout :: status(${docsComplete} ? 'Passed' : 'Failed')}"></span>
+                    </li>
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>Submitted within 30 days of the incident</span>
+                        <span th:replace="~{fragments/layout :: status(${withinDeadline} ? 'Passed' : 'Failed')}"></span>
+                    </li>
+                    <!--/* Checked by the officer */-->
+                    <li class="list-group-item">
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="r1"><label class="form-check-label" for="r1">Policy was active on the incident date</label></div>
+                    </li>
+                    <li class="list-group-item">
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="r2"><label class="form-check-label" for="r2">Amount is within the coverage limit</label></div>
+                    </li>
+                    <li class="list-group-item">
+                        <div class="form-check"><input class="form-check-input" type="checkbox" id="r3"><label class="form-check-label" for="r3">No policy exclusion applies</label></div>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="panel">
+                <h2>Decision</h2>
+                <div class="d-flex gap-3 mb-3">
+                    <div class="form-check border rounded p-3 ps-5 flex-fill">
+                        <input class="form-check-input" type="radio" name="decision" id="approve" value="APPROVE" required>
+                        <label class="form-check-label" for="approve"><strong class="text-success">Approve</strong><br><small class="text-muted">A payout record to the customer's eWallet is created automatically</small></label>
+                    </div>
+                    <div class="form-check border rounded p-3 ps-5 flex-fill">
+                        <input class="form-check-input" type="radio" name="decision" id="reject" value="REJECT">
+                        <label class="form-check-label" for="reject"><strong class="text-danger">Reject</strong><br><small class="text-muted">Customer is told the reason below</small></label>
+                    </div>
+                </div>
+                <label class="form-label" for="remarks">Remarks</label>
+                <textarea class="form-control" id="remarks" name="remarks" rows="3" required placeholder="Reason for the decision"></textarea>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-brand">Submit decision</button>
+                    <a class="btn btn-outline-secondary" th:href="@{/claims/officer}">Cancel</a>
+                </div>
+            </div>
+        </form>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

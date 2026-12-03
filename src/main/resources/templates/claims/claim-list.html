@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--/* M3 (Harith) UC007: customer's claims. Edit / withdraw only while the claim is still open (claim.editable()). */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My claims')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>My claims</h1>
+                <p>Approved claims are paid into your eWallet</p>
+            </div>
+            <a class="btn btn-brand" th:href="@{/claims/new}"><i class="bi bi-plus-lg"></i> Submit a claim</a>
+        </div>
+
+        <div class="panel panel-flush">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr><th>Claim no.</th><th>Type</th><th>Policy</th><th>Submitted</th><th class="num">Amount</th><th>Documents</th><th>Status</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="c : ${claims}">
+                        <td class="ref" th:text="${c.claimNo}">CLM</td>
+                        <td th:text="${c.claimType}">type</td>
+                        <td class="ref" th:text="${c.policyNo}">policy</td>
+                        <td class="text-nowrap" th:text="${#temporals.format(c.submittedOn, 'dd MMM yyyy')}">date</td>
+                        <td class="num" th:text="'RM ' + ${#numbers.formatDecimal(c.amount, 1, 'COMMA', 2, 'POINT')}">RM</td>
+                        <td>
+                            <span th:if="${c.allDocumentsReceived()}" class="text-success small"><i class="bi bi-check2"></i> Complete</span>
+                            <span th:unless="${c.allDocumentsReceived()}" class="text-danger small"><i class="bi bi-exclamation-circle"></i> Missing</span>
+                        </td>
+                        <td><span th:replace="~{fragments/layout :: status(${c.status})}"></span></td>
+                        <td>
+                            <div class="actions">
+                                <th:block th:if="${c.editable()}">
+                                    <a class="btn btn-sm btn-outline-dark" th:href="@{/claims/{id}/edit(id=${c.id})}"><i class="bi bi-pencil"></i> Edit</a>
+                                    <form th:action="@{/claims/{id}/withdraw(id=${c.id})}" method="post"
+                                          onsubmit="return confirm('Withdraw this claim?')">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw</button>
+                                    </form>
+                                </th:block>
+                                <a th:if="${c.status == 'Approved'}" class="btn btn-sm btn-outline-dark" th:href="@{/payout-analysis/timeline}">Track payout</a>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <p class="small text-muted">Status flow: Under Review &rarr; Approved / Rejected, or Pending if documents are missing.</p>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
