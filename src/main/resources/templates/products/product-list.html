@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<!--/* M6 (Ezmir) UC016: admin list of takaful products with add, edit and retire. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Products')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>Takaful and insurance products</h1>
+                <p>Active products appear on the customer's reinvest page. Retired products are hidden from customers.</p>
+            </div>
+            <a class="btn btn-brand" th:href="@{/products/new}"><i class="bi bi-plus-lg"></i> Add product</a>
+        </div>
+
+        <div class="panel panel-flush">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr><th>Code</th><th>Product</th><th>Category</th><th class="num">Minimum</th><th>Status</th><th class="text-end">Actions</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="p : ${products}">
+                        <td class="ref" th:text="${p.code}">code</td>
+                        <td class="text-wrap" style="min-width: 260px">
+                            <div class="fw-semibold" th:text="${p.name}">name</div>
+                            <div class="small text-muted" th:text="${p.description}">desc</div>
+                        </td>
+                        <td th:text="${p.category}">cat</td>
+                        <td class="num" th:text="'RM ' + ${#numbers.formatDecimal(p.minAmount, 1, 'COMMA', 2, 'POINT')}">RM</td>
+                        <td><span th:replace="~{fragments/layout :: status(${p.status})}"></span></td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-sm btn-outline-dark" th:href="@{/products/{id}/edit(id=${p.id})}"><i class="bi bi-pencil"></i> Edit</a>
+                                <form th:if="${p.status == 'Active'}" th:action="@{/products/{id}/retire(id=${p.id})}" method="post"
+                                      onsubmit="return confirm('Retire this product?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger">Retire</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
