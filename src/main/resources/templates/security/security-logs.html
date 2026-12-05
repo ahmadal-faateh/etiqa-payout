@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<!--/* M7 (Hady) UC021: admin filters, charts and exports security logs. The chart and counts follow the filter. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Security logs')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>Security logs</h1>
+                <p>Audit trail of logins, account changes and withdrawals</p>
+            </div>
+            <a class="btn btn-brand" th:href="@{/security/logs/export}"><i class="bi bi-download"></i> Export CSV</a>
+        </div>
+
+        <form th:action="@{/security/logs}" method="get" class="panel d-flex flex-wrap gap-3 align-items-end">
+            <div>
+                <label class="form-label" for="severity">Severity</label>
+                <select class="form-select" id="severity" name="severity">
+                    <option value="">Any</option>
+                    <option th:each="s : ${severities}" th:value="${s}" th:text="${s}" th:selected="${s == severity}">s</option>
+                </select>
+            </div>
+            <div>
+                <label class="form-label" for="event">Event</label>
+                <select class="form-select" id="event" name="event">
+                    <option value="">Any</option>
+                    <option th:each="e : ${eventTypes}" th:value="${e}" th:text="${e}" th:selected="${e == event}">e</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-outline-dark">Apply filter</button>
+            <a class="btn btn-link" th:href="@{/security/logs}">Clear</a>
+        </form>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-4"><div class="stat"><div class="stat-label">Info</div><div class="stat-value" th:text="${infoCount}">0</div></div></div>
+            <div class="col-sm-4"><div class="stat"><div class="stat-label">Warning</div><div class="stat-value" th:text="${warningCount}">0</div></div></div>
+            <div class="col-sm-4"><div class="stat"><div class="stat-label">Critical</div><div class="stat-value text-danger" th:text="${criticalCount}">0</div></div></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-12">
+                <div class="panel">
+                    <h2>Events by type</h2>
+                    <div class="bar-row" th:each="e : ${byEvent}">
+                        <span class="bar-label" th:text="${e.key}">event</span>
+                        <!--/* Each event type gets its own colour: "Login failed" -> class "ev-login-failed" (colours in style.css) */-->
+                        <div class="bar-track"><div class="bar-fill"
+                             th:classappend="'ev-' + ${#strings.toLowerCase(#strings.replace(e.key, ' ', '-'))}"
+                             th:style="'width:' + ${e.value * 100.0 / maxEvent} + '%'"></div></div>
+                        <span class="bar-value" th:text="${e.value}">0</span>
+                    </div>
+                    <p th:if="${#maps.isEmpty(byEvent)}" class="text-muted mb-0">No logs match the filter.</p>
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="panel panel-flush">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead><tr><th>Time</th><th>User</th><th>Event</th><th>Severity</th><th>IP</th><th>Detail</th></tr></thead>
+                            <tbody>
+                            <tr th:each="l : ${logs}">
+                                <td class="text-nowrap" th:text="${#temporals.format(l.time, 'dd MMM, HH:mm')}">time</td>
+                                <td th:text="${l.username}">user</td>
+                                <td th:text="${l.event}">event</td>
+                                <td><span th:replace="~{fragments/layout :: status(${l.severity})}"></span></td>
+                                <td class="mono small" th:text="${l.ipAddress}">ip</td>
+                                <td class="small text-wrap" th:text="${l.detail}">detail</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

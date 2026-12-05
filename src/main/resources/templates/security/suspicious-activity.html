@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--/* M7 (Hady) UC020: admin reviews flagged patterns and freezes risky accounts. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Suspicious activity')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>Suspicious activity</h1>
+                <p>Patterns flagged by the fraud rules. Freeze an account to block withdrawals until it is checked.</p>
+            </div>
+            <a class="btn btn-outline-dark" th:href="@{/security/logs}"><i class="bi bi-journal-text"></i> View security logs</a>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-6" th:each="a : ${activities}">
+                <div class="panel h-100 mb-0">
+                    <div class="d-flex justify-content-between align-items-start mb-2">
+                        <div>
+                            <div class="fw-bold" th:text="${a.accountName}">name</div>
+                            <div class="small text-muted" th:text="'@' + ${a.username}">user</div>
+                        </div>
+                        <div class="d-flex gap-1">
+                            <span th:replace="~{fragments/layout :: status(${a.risk})}"></span>
+                            <span th:replace="~{fragments/layout :: status(${a.status})}"></span>
+                        </div>
+                    </div>
+                    <p class="mb-1" th:text="${a.pattern}">pattern</p>
+                    <p class="small text-muted mb-3">
+                        Seen <span th:text="${a.occurrences}">0</span> time(s), last on
+                        <span th:text="${#temporals.format(a.lastSeen, 'dd MMM yyyy, HH:mm')}">time</span>
+                    </p>
+                    <div class="d-flex gap-2" th:if="${a.status != 'Frozen'}">
+                        <form th:action="@{/security/suspicious/{id}/freeze(id=${a.id})}" method="post" class="m-0"
+                              onsubmit="return confirm('Freeze this account?')">
+                            <button type="submit" class="btn btn-sm btn-danger"><i class="bi bi-snow"></i> Freeze account</button>
+                        </form>
+                        <form th:action="@{/security/suspicious/{id}/dismiss(id=${a.id})}" method="post" class="m-0">
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Mark as safe</button>
+                        </form>
+                    </div>
+                    <div th:if="${a.status == 'Frozen'}" class="small text-muted">
+                        Account frozen. Unfreeze from <a th:href="@{/users}">User accounts</a>.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

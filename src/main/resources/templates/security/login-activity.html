@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<!--/* M7 (Hady) UC019: customer reviews recent logins and devices. Unusual logins are highlighted with a "This wasn't me" button. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Login activity')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>Login activity</h1>
+                <p>Recent logins to your account. Report anything you do not recognise.</p>
+            </div>
+            <a class="btn btn-outline-dark" th:href="@{/profile}"><i class="bi bi-key"></i> Change password</a>
+        </div>
+
+        <div class="panel panel-flush">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr><th>Date and time</th><th>Device</th><th>Browser / app</th><th>Location</th><th>IP address</th><th>Result</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="l : ${logins}" th:classappend="${l.unusual} ? 'table-warning'">
+                        <td class="text-nowrap" th:text="${#temporals.format(l.time, 'dd MMM yyyy, HH:mm')}">time</td>
+                        <td>
+                            <span th:text="${l.device}">device</span>
+                            <div th:if="${l.unusual}" class="small text-danger fw-semibold"><i class="bi bi-exclamation-triangle"></i> New device and country</div>
+                        </td>
+                        <td th:text="${l.browser}">browser</td>
+                        <td th:text="${l.location}">location</td>
+                        <td class="mono small" th:text="${l.ipAddress}">ip</td>
+                        <td><span th:replace="~{fragments/layout :: status(${l.result})}"></span></td>
+                        <td>
+                            <form th:if="${l.unusual}" th:action="@{/security/login-activity/report}" method="post" class="m-0">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">This wasn't me</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
