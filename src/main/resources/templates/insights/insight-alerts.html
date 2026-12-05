@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<!--/* M2 (Ezmir) UC006: alerts when a reinvestment is approved, active or cancelled. Unread alerts are highlighted. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Status alerts')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>Reinvestment alerts</h1>
+                <p>We let you know when a reinvestment is approved, becomes active or is cancelled</p>
+            </div>
+            <form th:action="@{/insights/alerts/read-all}" method="post" class="m-0">
+                <button type="submit" class="btn btn-outline-dark"><i class="bi bi-check2-all"></i> Mark all as read</button>
+            </form>
+        </div>
+
+        <div class="panel panel-flush" style="max-width: 900px">
+            <div class="list-group list-group-flush">
+                <div class="list-group-item d-flex gap-3 py-3" th:each="a : ${alerts}" th:classappend="${a.unread} ? 'bg-warning-subtle'">
+                    <!--/* Icon depends on the status */-->
+                    <i class="bi fs-4" th:classappend="${a.status == 'Cancelled'} ? 'bi-x-circle text-danger' : (${a.status == 'Active'} ? 'bi-shield-check text-success' : 'bi-check-circle text-success')"></i>
+                    <div class="flex-grow-1">
+                        <div class="d-flex justify-content-between gap-2">
+                            <span class="ref" th:text="${a.reference}">ref</span>
+                            <span class="small text-muted" th:text="${#temporals.format(a.time, 'dd MMM yyyy, HH:mm')}">time</span>
+                        </div>
+                        <div th:text="${a.message}">message</div>
+                        <div class="mt-1">
+                            <span th:replace="~{fragments/layout :: status(${a.status})}"></span>
+                            <span th:if="${a.unread}" class="status status-new ms-1">New</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <a class="btn btn-outline-dark" th:href="@{/reinvestments/my}">View my reinvestments</a>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--/* M2 (Ezmir) UC004: how much the customer reinvested per product, and how many reinvestments are in each status. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Portfolio dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <h1>Reinvestment portfolio</h1>
+                <p>How your reinvested payouts are spread across products. Cancelled requests are not counted.</p>
+            </div>
+            <a class="btn btn-brand" th:href="@{/reinvestments/new}"><i class="bi bi-arrow-repeat"></i> Reinvest more</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-sm-6 col-lg-4">
+                <div class="stat stat-lead"><div class="stat-label">Total reinvested</div>
+                    <div class="stat-value" th:text="'RM ' + ${#numbers.formatDecimal(total, 1, 'COMMA', 2, 'POINT')}">RM</div></div>
+            </div>
+            <!--/* One small card per status: Approved, Active, Cancelled */-->
+            <div class="col-6 col-lg-2" th:each="e : ${byStatus}">
+                <div class="stat"><div class="stat-label" th:text="${e.key}">status</div><div class="stat-value" th:text="${e.value}">0</div></div>
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Amount by product</h2>
+            <div class="bar-row bar-row-money" th:each="e : ${byProduct}">
+                <span class="bar-label" th:text="${e.key}">product</span>
+                <div class="bar-track"><div class="bar-fill" th:classappend="${e.value != maxProduct} ? 'muted'" th:style="'width:' + ${e.value * 100 / maxProduct} + '%'"></div></div>
+                <span class="bar-value" th:text="'RM ' + ${#numbers.formatDecimal(e.value, 1, 'COMMA', 2, 'POINT')}">RM</span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a class="btn btn-outline-dark" th:href="@{/insights/history}"><i class="bi bi-funnel"></i> Filter history</a>
+            <a class="btn btn-outline-dark" th:href="@{/insights/alerts}"><i class="bi bi-bell"></i> Status alerts</a>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
