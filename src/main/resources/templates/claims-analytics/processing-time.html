@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--/* M8 (Harith) UC023: average review time by type, and open claims past the SLA. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Processing time')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <h1>Processing time</h1>
+                <p>How long claims take to decide, and which open claims are overdue</p>
+            </div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-6"><div class="stat stat-lead"><div class="stat-label">Average review time</div><div class="stat-value" th:text="${#numbers.formatDecimal(averageDays, 1, 1)} + ' days'">0</div><div class="stat-note">Decided claims only</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label">Target (SLA)</div><div class="stat-value" th:text="${slaDays} + ' days'">7</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label">Overdue open claims</div><div class="stat-value text-danger" th:text="${#lists.size(overdue)}">0</div></div></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-4">
+                <div class="panel">
+                    <h2>Average days by claim type</h2>
+                    <div class="bar-row" th:each="e : ${byType}">
+                        <span class="bar-label" th:text="${e.key}">type</span>
+                        <div class="bar-track"><div class="bar-fill" th:classappend="${e.value != maxDays} ? 'muted'" th:style="'width:' + ${e.value * 100 / maxDays} + '%'"></div></div>
+                        <span class="bar-value" th:text="${e.value} + ' d'">0</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-8">
+                <div class="panel panel-flush">
+                    <h2>Overdue claims (open more than <span th:text="${slaDays}">7</span> days)</h2>
+                    <div class="table-responsive mt-3">
+                        <table class="table">
+                            <thead><tr><th>Claim no.</th><th>Customer</th><th>Type</th><th class="num">Days open</th><th>Status</th><th></th></tr></thead>
+                            <tbody>
+                            <tr th:each="c : ${overdue}">
+                                <td class="ref" th:text="${c.claimNo}">CLM</td>
+                                <td th:text="${c.customerName}">name</td>
+                                <td th:text="${c.claimType}">type</td>
+                                <td class="num text-danger fw-bold" th:text="${c.daysOpen()}">0</td>
+                                <td><span th:replace="~{fragments/layout :: status(${c.status})}"></span></td>
+                                <td class="text-end"><a class="btn btn-sm btn-outline-dark" th:href="@{/claims/officer/{id}/review(id=${c.id})}">Open</a></td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(overdue)}"><td colspan="6" class="text-muted">No overdue claims.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>

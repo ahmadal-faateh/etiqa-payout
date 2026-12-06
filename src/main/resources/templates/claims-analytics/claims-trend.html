@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<!--/* M8 (Harith) UC024: admin views and exports monthly claim trends and approval rates. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Claims trend report')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div th:replace="~{fragments/layout :: flash}"></div>
+
+        <div class="page-head">
+            <div>
+                <h1>Claims trend report</h1>
+                <p>Claims submitted and approval rate over the last six months</p>
+            </div>
+            <a class="btn btn-brand" th:href="@{/claims-analytics/trend/export}"><i class="bi bi-download"></i> Export report</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-6"><div class="stat stat-lead"><div class="stat-label">Submitted (6 months)</div><div class="stat-value" th:text="${#numbers.formatInteger(totalSubmitted, 1, 'COMMA')}">0</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label" th:text="'Submitted in ' + ${latest.month}">latest</div><div class="stat-value" th:text="${latest.submitted}">0</div></div></div>
+            <div class="col-sm-6 col-lg-3"><div class="stat"><div class="stat-label" th:text="'Approval rate in ' + ${latest.month}">rate</div><div class="stat-value text-success" th:text="${latest.approvalRate()} + '%'">0%</div></div></div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-lg-6">
+                <div class="panel">
+                    <h2>Claims submitted per month</h2>
+                    <div class="column-chart">
+                        <div class="column" th:each="t, it : ${trend}">
+                            <div class="column-value" th:text="${t.submitted}">0</div>
+                            <div class="column-bar" th:classappend="${it.last} ? '' : 'muted'" th:style="'height:' + ${t.submitted * 100.0 / maxSubmitted} + '%'"></div>
+                        </div>
+                    </div>
+                    <div class="column-labels"><span th:each="t : ${trend}" th:text="${#strings.substring(t.month, 0, 3)}">m</span></div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="panel panel-flush">
+                    <table class="table">
+                        <thead><tr><th>Month</th><th class="num">Submitted</th><th class="num">Approved</th><th class="num">Rejected</th><th class="num">Approval rate</th></tr></thead>
+                        <tbody>
+                        <tr th:each="t : ${trend}">
+                            <td th:text="${t.month}">m</td>
+                            <td class="num" th:text="${t.submitted}">0</td>
+                            <td class="num" th:text="${t.approved}">0</td>
+                            <td class="num" th:text="${t.rejected}">0</td>
+                            <td class="num fw-semibold" th:text="${t.approvalRate()} + '%'">0%</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
