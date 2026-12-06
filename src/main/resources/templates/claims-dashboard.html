@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!--/* M8 (Harith) UC022: claim counts by status and by type. Bars are plain CSS: width = count / highest count. */-->
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Claims dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: topbar}"></header>
+<div class="app-shell">
+    <nav th:replace="~{fragments/layout :: sidebar}"></nav>
+    <main class="app-main">
+        <div class="page-head">
+            <div>
+                <h1>Claims status dashboard</h1>
+                <p>Every claim at a glance, by status and type</p>
+            </div>
+            <a class="btn btn-outline-dark" th:href="@{/claims-analytics/processing-time}"><i class="bi bi-stopwatch"></i> Processing time</a>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-lg-4"><div class="stat stat-lead"><div class="stat-label">Total claims</div><div class="stat-value" th:text="${totalClaims}">0</div></div></div>
+            <div class="col-sm-4 col-lg"><div class="stat"><div class="stat-label">Open (in queue)</div><div class="stat-value" th:text="${openClaims}">0</div></div></div>
+            <div class="col-sm-4 col-lg"><div class="stat"><div class="stat-label">Approved</div><div class="stat-value text-success" th:text="${byStatus['Approved']}">0</div></div></div>
+            <div class="col-sm-4 col-lg"><div class="stat"><div class="stat-label">Rejected</div><div class="stat-value text-danger" th:text="${byStatus['Rejected']}">0</div></div></div>
+        </div>
+
+        <div class="row g-4">
+            <!--/* Main chart. "Under Review" is the work still to do, so it gets full yellow; the rest are pale yellow */-->
+            <div class="col-lg-7">
+                <div class="panel">
+                    <h2>By status</h2>
+                    <div class="bar-row bar-row-lg" th:each="e : ${byStatus}">
+                        <span class="bar-label">
+                            <span class="status-dot"
+                                  th:classappend="'status-' + ${#strings.toLowerCase(#strings.replace(e.key, ' ', '-'))}"></span>
+                            <span th:text="${e.key}">status</span>
+                        </span>
+                        <div class="bar-track"><div class="bar-fill" th:classappend="${e.key != 'Under Review'} ? 'muted'"
+                                                    th:style="'width:' + ${e.value * 100.0 / maxStatus} + '%'"></div></div>
+                        <span class="bar-value" th:text="${e.value}">0</span>
+                    </div>
+                </div>
+            </div>
+            <!--/* Secondary: a narrower ranked list with thin bars */-->
+            <div class="col-lg-5">
+                <div class="panel">
+                    <h2>By claim type</h2>
+                    <div class="bar-row bar-row-thin" th:each="e : ${byType}">
+                        <span class="bar-label" th:text="${e.key}">type</span>
+                        <div class="bar-track"><div class="bar-fill dark" th:style="'width:' + ${e.value * 100.0 / maxType} + '%'"></div></div>
+                        <span class="bar-value" th:text="${e.value}">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+</div>
+<script th:replace="~{fragments/layout :: scripts}"></script>
+</body>
+</html>
